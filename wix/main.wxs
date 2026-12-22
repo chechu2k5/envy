@@ -74,7 +74,7 @@
             InstallerVersion='450'
             Languages='1033'
             Compressed='yes'
-            InstallScope='perMachine'
+            InstallScope='perUser'
             SummaryCodepage='1252'
             />
 
@@ -86,52 +86,50 @@
         <Property Id='DiskPrompt' Value='envy Installation'/>
 
         <Directory Id='TARGETDIR' Name='SourceDir'>
-            <Directory Id='$(var.PlatformProgramFilesFolder)' Name='PFiles'>
-                <Directory Id='APPLICATIONFOLDER' Name='envy'>
-                    
-                    <!--
-                      Enabling the license sidecar file in the installer is a four step process:
-
-                      1. Uncomment the `Component` tag and its contents.
-                      2. Change the value for the `Source` attribute in the `File` tag to a path
-                         to the file that should be included as the license sidecar file. The path
-                         can, and probably should be, relative to this file.
-                      3. Change the value for the `Name` attribute in the `File` tag to the
-                         desired name for the file when it is installed alongside the `bin` folder
-                         in the installation directory. This can be omitted if the desired name is
-                         the same as the file name.
-                      4. Uncomment the `ComponentRef` tag with the Id attribute value of "License"
-                         further down in this file.
-                    -->
-                    <!--
-                    <Component Id='License' Guid='*'>
-                        <File Id='LicenseFile' Name='ChangeMe' DiskId='1' Source='C:\Path\To\File' KeyPath='yes'/>
-                    </Component>
-                    -->
-
-                    <Directory Id='Bin' Name='bin'>
-                        <Component Id='Path' Guid='E0CF916B-C32F-4EB3-A8DA-C84B022A062C' KeyPath='yes'>
-                            <Environment
-                                Id='PATH'
-                                Name='PATH'
-                                Value='[Bin]'
-                                Permanent='no'
-                                Part='last'
-                                Action='set'
-                                System='yes'/>
-                        </Component>
-                        <Component Id='binary0' Guid='*'>
-                            <File
-                                Id='exe0'
-                                Name='envy.exe'
-                                DiskId='1'
-                                Source='$(var.CargoTargetBinDir)\envy.exe'
-                                KeyPath='yes'/>
-                        </Component>
+            <Directory Id='LocalAppDataFolder'>
+                <Directory Id='ProgramsFolder' Name='Programs'>
+                    <Directory Id='APPLICATIONFOLDER' Name='envy'>
+                        <Directory Id='Bin' Name='bin'>
+                            <Component Id='Path' Guid='E0CF916B-C32F-4EB3-A8DA-C84B022A062C'>
+                                <RegistryValue
+                                    Root='HKCU'
+                                    Key='Software\Shreyas\envy'
+                                    Name='path_installed'
+                                    Type='integer'
+                                    Value='1'
+                                    KeyPath='yes'/>
+                                <Environment
+                                    Id='PATH'
+                                    Name='PATH'
+                                    Value='[Bin]'
+                                    Permanent='no'
+                                    Part='last'
+                                    Action='set'
+                                    System='no'/>
+                            </Component>
+                            <Component Id='binary0' Guid='A8700CD2-D084-4F90-841E-A5934EA87504'>
+                                <RegistryValue
+                                    Root='HKCU'
+                                    Key='Software\Shreyas\envy'
+                                    Name='installed'
+                                    Type='integer'
+                                    Value='1'
+                                    KeyPath='yes'/>
+                                <File
+                                    Id='exe0'
+                                    Name='envy.exe'
+                                    DiskId='1'
+                                    Source='$(var.CargoTargetBinDir)\envy.exe'/>
+                                <RemoveFolder Id='RemoveBin' Directory='Bin' On='uninstall'/>
+                                <RemoveFolder Id='RemoveAppFolder' Directory='APPLICATIONFOLDER' On='uninstall'/>
+                                <RemoveFolder Id='RemoveProgramsFolder' Directory='ProgramsFolder' On='uninstall'/>
+                            </Component>
+                        </Directory>
                     </Directory>
                 </Directory>
             </Directory>
         </Directory>
+
 
         <Feature
             Id='Binaries'
@@ -170,8 +168,8 @@
           The product icon is the graphic that appears in the Add/Remove
           Programs control panel for the application.
         -->
-        <!--<Icon Id='ProductICO' SourceFile='wix\Product.ico'/>-->
-        <!--<Property Id='ARPPRODUCTICON' Value='ProductICO' />-->
+        <Icon Id='ProductICO' SourceFile='assets\envy.ico'/>
+        <Property Id='ARPPRODUCTICON' Value='ProductICO' />
 
         <Property Id='ARPHELPLINK' Value='https://github.com'/>
         
