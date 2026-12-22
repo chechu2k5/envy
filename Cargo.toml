@@ -1,0 +1,28 @@
+[package]
+name = "envy"
+version = "0.1.0"
+edition = "2024"
+authors = ["Shreyas"]
+description = "Fast, terminal-aware environment variable inspector and PATH auditor"
+license = "MIT"
+repository = "https://github.com"
+
+[package.metadata.wix]
+upgrade-guid = "78FF9621-EA73-4B60-BD9B-23600F231ECC"
+path-guid = "E0CF916B-C32F-4EB3-A8DA-C84B022A062C"
+license = false
+eula = false
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+colog = "1.4.0"
+log = "0.4.35"
+terminal_size = "0.4.4"
+
+[build-dependencies]
+winresource = "0.1.34"
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"
